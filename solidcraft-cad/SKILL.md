@@ -1,12 +1,17 @@
 ---
 name: solidcraft-cad
-description: Config-driven parametric CAD for printed parts with SolidCraft - design and inspect through the SolidCraft MCP, rebuild reproducibly with solidcraft-cli recipes (scripts/sc_build.py), PASS/WARN/FAIL checks, STL check, slicer mass with Bambu Studio CLI. Use for any mechanical part or CAD change.
+description: Design and check parametric printed parts with SolidCraft MCP and CLI. Use for mechanical CAD, STL checks, slicer mass, or requests to prepare for 3D printing, review Bambu Studio 3MF plates, diagnose failed prints or recover lost print settings.
 ---
 
 # SolidCraft parametric CAD
 
 Project layout and values live in the project: `track-a-cad/project.json` names the config, the work dir and the recipes
 (override with `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Project rules: `track-a-cad/README.md`.
+
+## Prepare for 3D printing
+For print preparation, plate review, failed prints or missing slicer settings, read [the print workflow](references/printing.md).
+Use the project's plate generator. Verify the saved projects after preset refresh and inspect support contact at critical surfaces.
+A print-only review can start from existing files without rebuilding CAD.
 
 ## Tools: use the product first
 - **SolidCraft MCP** (`mcp__solidcraft__*`) is the default for designing and debugging: `skill_reference` (read `solidcraft-modeling` first),
@@ -22,6 +27,7 @@ Project layout and values live in the project: `track-a-cad/project.json` names 
 | `sc_checks.py` | recipe keep-out, gap, radius, probe and assembly limit checks (called by `sc_build.py`) |
 | `stl_check.py` | each STL watertight, one body, volume within 1 % of SolidCraft (needs trimesh) |
 | `slice_mass.py [--fit --write]` | Bambu Studio CLI slicer mass per part, refit of the config mass model |
+| `check_3mf.py <projects...>` | Bambu Studio preset refresh and reslice check for single-plate, single-filament projects |
 | `verdict.py` | PASS / WARN / FAIL rows; `--selftest` |
 
 ## Rules

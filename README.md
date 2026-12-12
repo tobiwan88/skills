@@ -5,7 +5,7 @@ They hold rules and commands, not project facts: a project supplies its layout a
 
 | Skill | Use |
 |---|---|
-| [`solidcraft-cad`](solidcraft-cad/SKILL.md) | Config-driven parametric CAD with SolidCraft, PASS/WARN/FAIL gate, STL check, slicer mass |
+| [`solidcraft-cad`](solidcraft-cad/SKILL.md) | Config-driven parametric CAD with SolidCraft, PASS/WARN/FAIL gate, STL check, slicer mass, 3D print preparation and Bambu 3MF checks |
 | [`kicad-review`](kicad-review/SKILL.md) | KiCad ERC/DRC, netlist, BOM, optional KiCad Monkey review bundle |
 | [`esp32-firmware`](esp32-firmware/SKILL.md) | ESP-IDF firmware as portable C libraries, host unit tests |
 | [`mujoco-rl`](mujoco-rl/SKILL.md) | MuJoCo sim, RL training, ONNX export on a Mac |
