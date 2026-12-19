@@ -4,7 +4,7 @@ Reusable agent skills for hardware + robotics projects. Each folder is one skill
 
 - [`solidcraft-cad`](solidcraft-cad/SKILL.md) — parametric CAD, slicer mass, 3MF print checks
 - [`kicad-review`](kicad-review/SKILL.md) — ERC/DRC, netlist parity, pin-intent check
-- [`esp32-firmware`](esp32-firmware/SKILL.md) — portable C libraries, host unit tests
+- [`esp32-firmware`](esp32-firmware/SKILL.md) — ESP-IDF 6 traps (NimBLE, FreeRTOS, UART, PIE), host-testable libraries
 - [`mujoco-rl`](mujoco-rl/SKILL.md) — MuJoCo sim, RL training, ONNX export
 
 ## Use in a project
