@@ -8,22 +8,12 @@ description: Robot simulation and reinforcement learning on a Mac with MuJoCo - 
 Project files, observation layout and rates live in code/config (`bunny_env.py`, `rates_hz`), not in prose docs. Venv at the repo root (Python 3.12; mujoco, onnx, onnxruntime).
 
 ## Tools
-- Python `mujoco` API only; no MCP needed. On macOS the viewer needs `mjpython`, not `python`.
-- Training on a Mac is CPU or MJX on Apple Silicon (slow for large runs); trainer choice is an open decision.
+- Python `mujoco` API only, no MCP; on macOS the viewer needs `mjpython`, not `python`. Training is CPU or MJX on Apple Silicon (slow); trainer choice is an open decision.
 
 ## Rules
-- The MJCF is generated from the config; change the config, regenerate, rerun the stand test before training on it.
-- Observation and action layout are an interface with the firmware. Order, scale or size changes are decisions.
-- Actions are offsets from the neutral pose times a scale, sent to position actuators like the real servo.
-- Actuator model (kp, damping, armature, latency, torque limit) is UNVERIFIED until fitted from bench step and chirp logs; then it lives in config, not as defaults in the generator.
-- Domain randomization covers the fitted values with margin: friction, payload, kp, latency, sensor noise.
-- Accept a policy with numbers: tracking error, falls per minute under DR, peak torque, ONNX size limit.
-- Actor stays small; the critic may be large and is never exported.
-- Reproducible runs: save seed, config revision, git hash, DR ranges and reward weights with each run.
-
-## Pitfalls
-| Symptom | Cause | Fix |
-|---|---|---|
-| Viewer fails on macOS | plain `python` with `launch_passive` | use `mjpython` |
-| Policy works in sim, jitters on hardware | latency or kp not modelled | sysID fit, latency DR, lower action scale |
-| Sim and CAD disagree on a length | one side edited by hand | change config, regenerate both |
+- MJCF is generated from config: change config, regenerate, rerun the stand test before training. Sim/CAD length mismatch = one side edited by hand.
+- Obs/action layout is a firmware interface: order, scale or size changes are decisions. Actions are offsets from neutral pose times a scale, sent to position actuators like the real servo.
+- Actuator model (kp, damping, armature, latency, torque limit) is UNVERIFIED until fitted from bench step/chirp logs, then lives in config, not generator defaults.
+  Sim works but hardware jitters: fit latency/kp, add latency DR, lower the action scale.
+- DR covers the fitted values with margin (friction, payload, kp, latency, sensor noise). Actor stays small; the critic is never exported.
+- Accept a policy with numbers: tracking error, falls/min under DR, peak torque, ONNX size limit. Save seed, config revision, git hash, DR ranges and reward weights with each run.

@@ -5,45 +5,30 @@ description: Design and check parametric printed parts with SolidCraft MCP and C
 
 # SolidCraft parametric CAD
 
-Project layout and values live in the project: `track-a-cad/project.json` names the config, the work dir and the recipes
-(override with `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Project rules live in `project.json` + the recipes, not in prose docs.
+Project layout/values live in the project: `track-a-cad/project.json` names config, work dir and recipes (override `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Rules live in `project.json` + recipes, not in prose docs.
 
 ## Prepare for 3D printing
-For print preparation, plate review, failed prints or missing slicer settings, read [the print workflow](references/printing.md).
-Use the project's plate generator. Verify the saved projects after preset refresh and inspect support contact at critical surfaces.
-A print-only review can start from existing files without rebuilding CAD.
+Read [the print workflow](references/printing.md) for print preparation, plate review, failed prints or lost settings. Use the project's plate generator; verify saved projects after preset refresh. A print-only review can start from existing files.
 
 ## Tools: use the product first
-- **SolidCraft MCP** (`mcp__solidcraft__*`) is the default for designing and debugging: `skill_reference` (read `solidcraft-modeling` first),
-  `batch` with `dry_run` / `expect`, `measure`, `body_topology`, `check_parameters`, `inspect_design`, `screenshot`.
-- **solidcraft-cli** (`run --params-file`, `eval`, `snapshot`, `check`, `export-snapshot`) rebuilds without a window: same command lists as the MCP.
-- Our scripts only add what the product lacks: config -> parameters, a PASS/WARN/FAIL gate, a slicer mass. Do not wrap a CLI feature again.
+- **SolidCraft MCP** (`mcp__solidcraft__*`) is the default for design/debug: read `solidcraft-modeling` first, then `batch` (dry_run/expect), `measure`, `body_topology`, `check_parameters`, `inspect_design`, `screenshot`.
+- **solidcraft-cli** (`run --params-file`, `eval`, `snapshot`, `check`) rebuilds headless with the same command lists.
+- Our scripts only add what the product lacks (config -> parameters, PASS/WARN/FAIL gate, slicer mass); do not rewrap a CLI feature.
 
 ## Scripts (`scripts/`, run from anywhere in the repo)
 | Script | Job |
 |---|---|
-| `sc_params.py <part> [--table]` | config keys of a recipe -> SolidCraft parameters (`--params-file` format) |
-| `sc_build.py [part ...] [--no-export] [--no-checks]` | build recipes, export STEP/STL, write `cad_gate.json`; `--selftest` |
-| `sc_checks.py` | recipe keep-out, gap, radius, probe and assembly limit checks (called by `sc_build.py`) |
-| `stl_check.py` | each STL watertight, one body, volume within 1 % of SolidCraft (needs trimesh) |
-| `slice_mass.py [--fit --write]` | Bambu Studio CLI slicer mass per part, refit of the config mass model |
-| `check_3mf.py <projects...>` | Bambu Studio preset refresh and reslice check for single-plate, single-filament projects |
-| `verdict.py` | PASS / WARN / FAIL rows; `--selftest` |
+| `sc_params.py <part> [--table]` | recipe config keys -> SolidCraft parameters |
+| `sc_build.py [part ...] [--no-export] [--no-checks]` | build + export STEP/STL, write `cad_gate.json`; `--selftest` |
+| `sc_checks.py` | keep-out, gap, radius, probe, assembly limit checks |
+| `stl_check.py` | STL watertight, one body, volume within 1 % of SolidCraft (trimesh) |
+| `slice_mass.py [--fit --write]` | Bambu Studio slicer mass per part; refit the config mass model |
+| `check_3mf.py <projects...>` | Bambu preset refresh + reslice check (single-plate/single-filament) |
+| `verdict.py` | PASS/WARN/FAIL rows; `--selftest` |
 
 ## Rules
-- Every size comes from the config; a literal in a generator is a bug (cosmetic fillet with a comment excepted).
-- A recipe lists its config keys under `params`; a key becomes a parameter named after it (`foot.length` -> `foot_length`).
-- Generators named in `project.json` write the long recipes; `sc_build.py` runs them first. Edit the generator or a hand-written recipe,
-  never generated recipes, `.sc` or `out/*` (all not in git).
-- A check fails or warns. A known deviation is a WARN with a decision id; no pins. A collision or fit bug becomes one recipe check
-  that fails on the old geometry. Keep checks few.
-- Builds run with `--param-check strict`, STL `--quality fine`; STEP headers carry no author (`sc_build.clean_step`).
-- A kernel upgrade moves volumes by tenths of a percent: re-check thresholds, never exact volumes.
-
-## Pitfalls
-| Symptom | Cause | Fix |
-|---|---|---|
-| Unitless parameter rejected | needs `unit: ""` | set it in `sc_params` |
-| Thin part mass too low | volume x density ignores walls | slicer mass or the config mass model |
-| Mesh refused by MuJoCo | STL over 200k faces | coarse copy in `out/view/` |
-| Pick lands on the wrong edge | pick is a world point snapped to the nearest edge | check with `body_topology` |
+- Every size comes from config; a literal in a generator is a bug (commented cosmetic fillets excepted). A recipe lists its keys under `params`; each becomes a parameter (`foot.length` -> `foot_length`, unitless params need `unit: ""` in `sc_params`).
+- Generators in `project.json` write the long recipes (`sc_build.py` runs them first). Edit generators/hand-written recipes, never generated recipes, `.sc` or `out/*`.
+- A check fails or warns; a known deviation is a WARN with a decision id, no pins. A fit/collision bug becomes one recipe check that fails on the old geometry. Keep checks few.
+- Builds: `--param-check strict`, STL `--quality fine`, STEP headers carry no author (`clean_step`). Kernel upgrades move volumes by tenths of a percent: re-check thresholds, never exact volumes.
+- Pitfalls: thin-part mass needs slicer mass or the config model (volume x density ignores walls); MuJoCo refuses meshes over ~200k faces (use the coarse copy in `out/view/`); a pick snaps to the nearest edge, so pass an edge midpoint from `body_topology`.
