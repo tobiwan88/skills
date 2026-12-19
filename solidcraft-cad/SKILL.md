@@ -6,7 +6,7 @@ description: Design and check parametric printed parts with SolidCraft MCP and C
 # SolidCraft parametric CAD
 
 Project layout and values live in the project: `track-a-cad/project.json` names the config, the work dir and the recipes
-(override with `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Project rules: `track-a-cad/README.md`.
+(override with `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Project rules live in `project.json` + the recipes, not in prose docs.
 
 ## Prepare for 3D printing
 For print preparation, plate review, failed prints or missing slicer settings, read [the print workflow](references/printing.md).

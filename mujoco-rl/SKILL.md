@@ -5,7 +5,7 @@ description: Robot simulation and reinforcement learning on a Mac with MuJoCo - 
 
 # MuJoCo and RL
 
-Project files, observation layout and rates: `track-b-sim/README.md`. Venv at the repo root (Python 3.12; mujoco, onnx, onnxruntime).
+Project files, observation layout and rates live in code/config (`bunny_env.py`, `rates_hz`), not in prose docs. Venv at the repo root (Python 3.12; mujoco, onnx, onnxruntime).
 
 ## Tools
 - Python `mujoco` API only; no MCP needed. On macOS the viewer needs `mjpython`, not `python`.

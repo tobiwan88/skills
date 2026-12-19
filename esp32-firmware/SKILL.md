@@ -5,7 +5,7 @@ description: Embedded C firmware for ESP32 with ESP-IDF - portable C libraries w
 
 # ESP32 firmware
 
-Project libraries, pins and protocol facts: `track-c-hw-fw/README.md`.
+Project libraries, pins and protocol facts live in code (`fw-common/include/`, `fw-idf/main/pins.hpp`, pin-intent `*.expected.json`), not in prose docs.
 
 ## Tools
 - Host tests: `scripts/host_test.sh <dir with a Makefile 'test' target>` (retries with an older macOS SDK when linking fails).

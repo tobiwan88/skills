@@ -1,7 +1,7 @@
 # skills
 
 Reusable agent skills for hardware + robotics projects. Each folder is one skill (`SKILL.md` + its own scripts).
-They hold rules and commands, not project facts: a project supplies its layout and values (config, `project.json`, READMEs).
+They hold rules and commands, not project facts: a project supplies its layout and values (config, `project.json`, code).
 
 | Skill | Use |
 |---|---|
@@ -31,7 +31,7 @@ After a fresh clone of the project: `git submodule update --init`.
 - `solidcraft-cad`: reads `track-a-cad/project.json` (override: `$CAD_PROJECT`) for config, work dir and recipes. Root is the git top level of the
   current directory, or `$PROJECT_ROOT`. Run scripts from inside the project repo.
 - `kicad-review`: takes the KiCad project path as argument; see its `references/setup.md`.
-- `esp32-firmware`, `mujoco-rl`: point to the project's own README for pins, protocol and observation layout.
+- `esp32-firmware`, `mujoco-rl`: pins, protocol and observation layout live in the project's code/config (headers, pin-intent JSON, env code), not in prose docs. No new markdown docs by default.
 
 ## Change a skill
 
