@@ -17,7 +17,7 @@ Native KiCad files are the design source; the script gathers evidence, people de
 2. `review.py <root>.kicad_sch [--layout] [--expect intent.json] [--native-only] [--out-dir DIR]` — `--layout` adds DRC + parity on the same-name `.kicad_pcb`, `--expect` the intent check.
 3. Read `status.json` in the printed dir, then `erc.json`/`drc.json`, `netlist.xml`, `schematics/*.svg`; large designs: `monkey/review_summary.json`, then `compilation.json`, `design_review_report.json`.
 
-Setup/env/output/qualification record: [references/setup.md](references/setup.md). Intent format: [assets/fixtures/rdiv/rdiv.expected.json](assets/fixtures/rdiv/rdiv.expected.json) (every terminal as `REF.PIN`).
+Setup/env/output/qualification record: [references/setup.md](references/setup.md). PCBA DFM & electromechanical DFA review traps: [references/dfm-pcba.md](references/dfm-pcba.md). Intent format: [assets/fixtures/rdiv/rdiv.expected.json](assets/fixtures/rdiv/rdiv.expected.json) (every terminal as `REF.PIN`).
 
 ## Rules
 - Native ERC/DRC + schematic parity are the authority; Monkey is secondary. `parity` PASS only means the tools agree — a wrong connection passes ERC and parity and fails `intent`; connectivity is accepted only against an approved intent file.

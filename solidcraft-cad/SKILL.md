@@ -7,8 +7,9 @@ description: Design and check parametric printed parts with SolidCraft MCP and C
 
 Project layout/values live in the project: `track-a-cad/project.json` names config, work dir and recipes (override `$CAD_PROJECT`; root = git top level or `$PROJECT_ROOT`). Rules live in `project.json` + recipes, not in prose docs.
 
-## Prepare for 3D printing
-Read [the print workflow](references/printing.md) for print preparation, plate review, failed prints or lost settings. Use the project's plate generator; verify saved projects after preset refresh. A print-only review can start from existing files.
+## Prepare for 3D printing & DFMA
+- Read [the print workflow](references/printing.md) for print preparation, plate review, failed prints or lost settings. Use the project's plate generator; verify saved projects after preset refresh. A print-only review can start from existing files.
+- Read [DFMA guidelines](references/dfma.md) when designing or reviewing joints, fits, fasteners, snap-fits, part consolidation, or printable jigs.
 
 ## Tools: use the product first
 - **SolidCraft MCP** (`mcp__solidcraft__*`) is the default for design/debug: read `solidcraft-modeling` first, then `batch` (dry_run/expect), `measure`, `body_topology`, `check_parameters`, `inspect_design`, `screenshot`.
@@ -29,6 +30,6 @@ Read [the print workflow](references/printing.md) for print preparation, plate r
 ## Rules
 - Every size comes from config; a literal in a generator is a bug (commented cosmetic fillets excepted). A recipe lists its keys under `params`; each becomes a parameter (`foot.length` -> `foot_length`, unitless params need `unit: ""` in `sc_params`).
 - Generators in `project.json` write the long recipes (`sc_build.py` runs them first). Edit generators/hand-written recipes, never generated recipes, `.sc` or `out/*`.
-- A check fails or warns; a known deviation is a WARN with a decision id, no pins. A fit/collision bug becomes one recipe check that fails on the old geometry. Keep checks few.
+- A check fails or warns; a known deviation is a WARN with a decision id, no pins. Never downgrade real collisions, missing clearances, blind-hole bottoming, or under-spec insert walls to WARN — a fit/collision bug becomes one hard-failing recipe check that fails on the old geometry. Keep checks few.
 - Kernel upgrades move volumes by tenths of a percent: thresholds, never exact volumes.
 - Pitfalls: thin-part mass needs slicer mass or the config model (volume x density ignores walls); a pick snaps to the nearest edge, so pass an edge midpoint from `body_topology`.

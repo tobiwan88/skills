@@ -2,11 +2,11 @@
 
 Reusable agent skills for hardware + robotics projects. Each folder is one skill (`SKILL.md` + its own scripts) holding rules and commands, not project facts — a project supplies layout and values (config, `project.json`, code).
 
-- [`solidcraft-cad`](solidcraft-cad/SKILL.md) — parametric CAD, slicer mass, 3MF print checks
-- [`kicad-review`](kicad-review/SKILL.md) — ERC/DRC, netlist parity, pin-intent check
+- [`solidcraft-cad`](solidcraft-cad/SKILL.md) — parametric CAD, DFMA/fit-first rules, slicer mass, 3MF print checks
+- [`kicad-review`](kicad-review/SKILL.md) — ERC/DRC, netlist parity, pin-intent & PCBA DFM/DFA checks
 - [`esp32-firmware`](esp32-firmware/SKILL.md) — ESP-IDF 6 traps (NimBLE, FreeRTOS, UART, PIE), host-testable libraries
 - [`mujoco-rl`](mujoco-rl/SKILL.md) — MuJoCo sim, RL training, ONNX export
-- [`assembly-instructions`](assembly-instructions/SKILL.md) — LEGO-style visual assembly manuals (Blender 3-pass ink renders, BOM-linked HTML/A4 print)
+- [`assembly-instructions`](assembly-instructions/SKILL.md) — LEGO-style visual assembly manuals (Blender 3-pass ink renders, BOM-linked HTML/A4 print, kitting & DFA review)
 
 ## Use in a project
 
