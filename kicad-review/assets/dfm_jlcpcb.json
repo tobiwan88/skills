@@ -1,0 +1,39 @@
+{
+  "supplier": "JLCPCB",
+  "notes": "Standard rigid FR4 1oz copper baseline limits (mm). Projects with 2oz, flex, or HDI should supply a project-local profile.",
+  "profiles": {
+    "2layer_1oz": {
+      "max_layers": 2,
+      "min_track_mm": 0.127,
+      "min_clearance_mm": 0.127,
+      "min_via_drill_mm": 0.30,
+      "min_via_dia_mm": 0.45,
+      "min_annular_ring_mm": 0.075,
+      "min_pth_drill_mm": 0.30,
+      "min_board_mm": [20.0, 20.0],
+      "min_pcba_panel_mm": [70.0, 70.0]
+    },
+    "4layer_1oz": {
+      "max_layers": 4,
+      "min_track_mm": 0.09,
+      "min_clearance_mm": 0.09,
+      "min_via_drill_mm": 0.20,
+      "min_via_dia_mm": 0.35,
+      "min_annular_ring_mm": 0.075,
+      "min_pth_drill_mm": 0.30,
+      "min_board_mm": [20.0, 20.0],
+      "min_pcba_panel_mm": [70.0, 70.0]
+    },
+    "6layer_1oz": {
+      "max_layers": 6,
+      "min_track_mm": 0.09,
+      "min_clearance_mm": 0.09,
+      "min_via_drill_mm": 0.20,
+      "min_via_dia_mm": 0.35,
+      "min_annular_ring_mm": 0.075,
+      "min_pth_drill_mm": 0.30,
+      "min_board_mm": [20.0, 20.0],
+      "min_pcba_panel_mm": [70.0, 70.0]
+    }
+  }
+}

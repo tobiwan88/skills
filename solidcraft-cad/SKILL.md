@@ -22,6 +22,7 @@ Project layout/values live in the project: `track-a-cad/project.json` names conf
 | `sc_params.py <part> [--table]` | recipe config keys -> SolidCraft parameters |
 | `sc_build.py [part ...] [--no-export] [--no-checks]` | build + export STEP/STL, write `cad_gate.json`; `--selftest` |
 | `sc_checks.py` | keep-out, gap, radius, probe, assembly limit checks |
+| `dfa_checks.py` | kid-proof DFA checks: 180° Poka-Yoke flip, asymmetric hole delta, fastener discipline, insertion sweep, tool access (`--selftest`) |
 | `stl_check.py` | STL watertight, one body, volume within 1 % of SolidCraft (trimesh) |
 | `slice_mass.py [--fit --write]` | Bambu Studio slicer mass per part; refit the config mass model |
 | `check_3mf.py <projects...>` | Bambu preset refresh + reslice check (single-plate/single-filament) |
