@@ -6,12 +6,13 @@ Reusable agent skills for hardware + robotics projects. Each folder is one skill
 - [`kicad-review`](kicad-review/SKILL.md) — ERC/DRC, netlist parity, pin-intent check
 - [`esp32-firmware`](esp32-firmware/SKILL.md) — ESP-IDF 6 traps (NimBLE, FreeRTOS, UART, PIE), host-testable libraries
 - [`mujoco-rl`](mujoco-rl/SKILL.md) — MuJoCo sim, RL training, ONNX export
+- [`assembly-instructions`](assembly-instructions/SKILL.md) — LEGO-style visual assembly manuals (Blender 3-pass ink renders, BOM-linked HTML/A4 print)
 
 ## Use in a project
 
 ```bash
 git submodule add https://github.com/tobiwan88/skills.git .agents/skills   # after a fresh clone: git submodule update --init
-mkdir -p .claude/skills && for s in solidcraft-cad kicad-review esp32-firmware mujoco-rl; do ln -sfn ../../.agents/skills/$s .claude/skills/$s; done
+mkdir -p .claude/skills && for s in solidcraft-cad kicad-review esp32-firmware mujoco-rl assembly-instructions; do ln -sfn ../../.agents/skills/$s .claude/skills/$s; done
 ```
 
 ## Project contract
