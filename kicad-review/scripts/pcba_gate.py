@@ -35,11 +35,15 @@ def check_report_anti_silencing(report_path: Path, allowed_exclusions: tuple[str
     """Fail if an ERC/DRC JSON report has active violations or unapproved exclusions/ignored rules."""
     doc = json.loads(Path(report_path).read_text(encoding="utf-8"))
     violations = list(doc.get("violations", []))
+    violations.extend(doc.get("unconnected_items", []) + doc.get("schematic_parity", []))
     for sheet in doc.get("sheets", []):
         violations.extend(sheet.get("violations", []))
     active = [v for v in violations if v.get("severity") in ("error", "warning")]
     excluded = [v.get("type", "unknown") for v in violations if v.get("severity") == "exclusion"]
-    ignored = list(doc.get("ignored_tests", [])) + list(doc.get("ignored_checks", []))
+    ignored = [
+        i.get("key", "unknown") if isinstance(i, dict) else i  # KiCad 10 writes {"key", "description"}
+        for i in list(doc.get("ignored_tests", [])) + list(doc.get("ignored_checks", []))
+    ]
     unapproved = sorted(set(excluded + ignored) - set(allowed_exclusions))
     ok = not active and not unapproved
     detail = f"{len(active)} violations, {len(unapproved)} unapproved exclusions/ignored"
@@ -54,10 +58,12 @@ def parse_xml_components(xml_path: Path) -> list[dict]:
         ref = comp.get("ref", "").strip()
         fields = {f.get("name", ""): (f.text or "").strip() for f in comp.findall("./fields/field")}
         props = {p.get("name", ""): (p.get("value") or "").strip() for p in comp.findall("./property")}
+        # KiCad 10 writes flags as <property name="dnp"/> without a value
+        flags = {p.get("name") for p in comp.findall("./property") if p.get("value") is None}
         merged = {**props, **fields}
-        dnp = comp.find("dnp") is not None or merged.get("dnp", "").lower() in ("1", "true", "yes")
-        excl_bom = comp.find("exclude_from_bom") is not None
-        excl_board = comp.find("exclude_from_board") is not None
+        dnp = comp.find("dnp") is not None or "dnp" in flags or merged.get("dnp", "").lower() in ("1", "true", "yes")
+        excl_bom = comp.find("exclude_from_bom") is not None or "exclude_from_bom" in flags
+        excl_board = comp.find("exclude_from_board") is not None or "exclude_from_board" in flags
         comps.append({
             "ref": ref,
             "value": (comp.findtext("value") or "").strip(),
@@ -166,14 +172,17 @@ def check_pcb_dfm(pcb_path: Path, profile_name: str = "4layer_1oz", catalog_path
     prof = json.loads(Path(catalog_path).read_text(encoding="utf-8"))["profiles"][profile_name]
     text = Path(pcb_path).read_text(encoding="utf-8", errors="replace")
 
+    text = re.sub(r"\s+", " ", text)  # KiCad 8+ writes one token per line
     copper_layers = re.findall(r'\(\d+\s+"(?:F\.Cu|B\.Cu|In\d+\.Cu)"\s+signal', text)
-    widths = [float(m) for m in re.findall(r"\(segment\b[^)]*?\(width\s+([0-9.]+)\)", text)]
-    vias = [(float(s), float(d)) for s, d in re.findall(r"\(via\b.*?\(size\s+([0-9.]+)\)\s*\(drill\s+([0-9.]+)\)", text)]
+    widths = [float(m) for m in re.findall(r"\(segment\b(?:(?!\(segment\b).)*?\(width\s+([0-9.]+)\)", text)]
+    vias = [(float(s), float(d)) for s, d in re.findall(r"\(via (?:(?!\(via ).)*?\(size\s+([0-9.]+)\)\s*\(drill\s+([0-9.]+)\)", text)]
     pth_drills = [
-        float(m) for m in re.findall(r"\(pad\b[^\n]*?thru_hole[^\n]*?\(drill\s+([0-9.]+)\)", text)
+        float(m) for m in re.findall(r"\(pad\b[^()]*?thru_hole(?:(?!\(pad\b).)*?\(drill\s+(?:oval\s+)?([0-9.]+)", text)
     ]
 
     issues = []
+    if not widths:
+        issues.append("no tracks found: unrouted board or unreadable format")
     if copper_layers and len(copper_layers) > prof["max_layers"]:
         issues.append(f"layers {len(copper_layers)} > {prof['max_layers']}")
     if widths and min(widths) < prof["min_track_mm"] - 1e-6:
@@ -215,6 +224,10 @@ class _Selftest(unittest.TestCase):
             p.write_text(json.dumps({"violations": [{"type": "clearance", "severity": "exclusion"}]}), encoding="utf-8")
             self.assertEqual(check_report_anti_silencing(p)["status"], "FAIL")
             self.assertEqual(check_report_anti_silencing(p, allowed_exclusions=("clearance",))["status"], "PASS")
+            p.write_text(json.dumps({"ignored_checks": [{"key": "missing_courtyard"}]}), encoding="utf-8")
+            self.assertEqual(check_report_anti_silencing(p)["unapproved"], ["missing_courtyard"])
+            p.write_text(json.dumps({"unconnected_items": [{"severity": "error"}]}), encoding="utf-8")
+            self.assertEqual(check_report_anti_silencing(p)["status"], "FAIL")
 
     def test_bom_cpl_and_paste_catch_dnp_and_missing_fields(self):
         xml = """<export><components>
@@ -222,6 +235,7 @@ class _Selftest(unittest.TestCase):
             <fields><field name="MPN">RC0603</field><field name="LCSC">C25804</field></fields></comp>
           <comp ref="R2"><value>10k</value><footprint>R_0603</footprint><dnp/>
             <fields><field name="MPN">RC0603</field><field name="LCSC">C25804</field></fields></comp>
+          <comp ref="R3"><value>0R</value><footprint>R_0603</footprint><property name="dnp"/></comp>
           <comp ref="TP1"><value>GND</value><footprint>TestPoint</footprint></comp>
         </components></export>"""
         with tempfile.TemporaryDirectory() as td:
@@ -264,6 +278,17 @@ class _Selftest(unittest.TestCase):
             )
             self.assertEqual(check_pcb_dfm(pcb, "2layer_1oz")["status"], "FAIL")
 
+            multiline = (
+                '(kicad_pcb\n\t(segment\n\t\t(start 0 0)\n\t\t(end 1 0)\n\t\t(width %s)\n\t)\n'
+                '\t(via\n\t\t(at 1 1)\n\t\t(size 0.5)\n\t\t(drill 0.3)\n\t)\n'
+                '\t(pad "1" thru_hole circle\n\t\t(at 0 0)\n\t\t(size 1 1)\n\t\t(drill %s)\n\t)\n)'
+            )
+            for width, drill, status in (("0.15", "1", "PASS"), ("0.08", "1", "FAIL"), ("0.15", "0.2", "FAIL")):
+                pcb.write_text(multiline % (width, drill), encoding="utf-8")
+                self.assertEqual(check_pcb_dfm(pcb, "2layer_1oz")["status"], status)
+            pcb.write_text("(kicad_pcb)", encoding="utf-8")
+            self.assertEqual(check_pcb_dfm(pcb, "2layer_1oz")["status"], "FAIL")
+
         self.assertGreater(copper_ohm(50.0, 0.5, oz=1.0, temp_c=60.0), 0.04)
         self.assertEqual(check_thermal("LDO", 0.5, 60.0, max_tj_c=105.0)["status"], "PASS")
         self.assertEqual(check_thermal("LDO", 2.0, 60.0, max_tj_c=105.0)["status"], "FAIL")
@@ -273,7 +298,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Lean S+ PCBA verification gate for KiCad projects.")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--report", type=Path, help="ERC/DRC JSON report for anti-silencing check")
+    ap.add_argument("--allow", nargs="*", default=[], help="Approved ignored/excluded rule keys for --report")
     ap.add_argument("--xml", type=Path, help="KiCad XML netlist")
+    ap.add_argument("--required-fields", nargs="*", default=["MPN", "LCSC"], help="Fields every fitted part needs")
+    ap.add_argument("--tht", nargs="*", default=[], help="Hand-soldered refs that are absent from the CPL")
     ap.add_argument("--cpl", type=Path, help="JLCPCB/KiCad POS CSV")
     ap.add_argument("--paste", type=Path, nargs="*", default=[], help="F.Paste / B.Paste Gerber X2 files")
     ap.add_argument("--pcb", type=Path, help=".kicad_pcb for offline DFM screen")
@@ -289,9 +317,9 @@ def main(argv=None) -> int:
 
     results = []
     if args.report:
-        results.append(check_report_anti_silencing(args.report))
+        results.append(check_report_anti_silencing(args.report, tuple(args.allow)))
     if args.xml and args.cpl:
-        results.append(check_bom_cpl_parity(args.xml, args.cpl))
+        results.append(check_bom_cpl_parity(args.xml, args.cpl, tuple(args.required_fields), tht_refs=set(args.tht)))
     if args.paste and args.cpl:
         results.append(check_paste_x2(args.paste, parse_cpl_refs(args.cpl)))
     if args.pcb:
