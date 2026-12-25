@@ -16,8 +16,8 @@ Generate a picture-first manual (`index.html`) plus a linked parts & BOM sheet (
 
 ## Core rules
 - **Pictures over prose:** Each step has 1–5 numbered frames. Frame captions are **<= 6 words** (imperative, concrete). Warnings and stop banners are **<= 8 words**. No paragraphs.
-- **Single source of truth:** Parts boxes, quantities, fastener callouts, and `parts.html` come from the project BOM; never duplicate counts by hand.
-- **Physical build order:** Respect access and clearance — heat-set inserts before mating, sleeves before joints, cables plugged before sliding into pockets, bearings seated from outside after joining, hidden brackets before covers.
+- **Single source of truth & BOM completeness:** Parts boxes, quantities, fastener callouts, and `parts.html` come from one machine-readable project BOM (immutable part IDs, MPN, supplier link, price, pack size vs. required qty, vendor-included hardware like servo screws/cables, and status *fab-assembled / owned / open*). Never duplicate counts by hand; surface under-ordered packs and unpriced/open items explicitly.
+- **Physical build order & kid-proof ergonomics:** Respect access and clearance — heat-set inserts before mating, sleeves before joints, cables plugged before sliding into pockets, bearings seated from outside after joining, hidden brackets before covers. Structure stages so sub-assemblies (power/PCBA tray, limbs/actuators, head/display) are zeroed and bench-tested before closing cosmetic shells. Group parts into **stage kitting bags** ("Bag 1", "Bag 2") on chapter banners and `parts.html`, include a **1:1 printable screw-length gauge** (with a 50 mm verification bar), and avoid steps that require a "third hand", flipping half-built assemblies, or switching drivers mid-step.
 - **Honest stops:** Unverified fits, open hardware choices, or electrical hazards get a red stop banner on the step **and** a jump link on the cover page. Never present blocked steps as buildable.
 - **Separate concerns:** Keep procurement, MPNs, prices, supplier links, pinouts, and the expandable BOM tree on `parts.html`. Keep fit-check coupons in a separate guide (`fit-check.html`/`.pdf`), never mixed into the build manual.
 
@@ -33,4 +33,4 @@ Generate a picture-first manual (`index.html`) plus a linked parts & BOM sheet (
 
 ## Verification & review
 - The project generator must support `--check` and fail on: caption > 6 words, warning/stop > 8 words, BOM-vs-frame fastener mismatch (accounting for mirrored/repeated steps), duplicate HTML IDs, missing images, dead `#anchor` links, or outdated HTML on disk.
-- Visually inspect rendered frames for occluded holes, wrong bearing/screw side, floating parts, and bad camera angles. Run an independent reviewer pass on major revisions for build order, missing cables/inserts, and BOM parity.
+- Visually inspect rendered frames for occluded holes, wrong bearing/screw side, floating parts, and bad camera angles. Run an independent reviewer pass on major revisions for build order, missing cables/inserts, BOM parity, and DFA traps (near-identical screw lengths `< 4 mm` apart, mixed drivers, unkeyed L/R or front/back parts, buried fasteners).
